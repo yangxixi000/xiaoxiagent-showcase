@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>小犀 · 数据开发工作台</title>
+  <link rel="stylesheet" href="/warehouse.css">
+  <link rel="stylesheet" href="/workspace.css?v=6">
+  <script defer src="/workspace.js?v=3"></script>
+  <script defer src="/query-ui.js?v=2"></script>
+  <script defer src="/warehouse.js?v=5"></script>
+  <script defer src="/execution-workspace.js?v=4"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="/workspace/agent"><span class="brand-mark" aria-hidden="true">犀</span><span>小犀 <span class="brand-product">Data Workspace</span></span></a>
+      <span class="environment" id="environment">正在读取数据源</span>
+    </div>
+  </header>
+
+  <main class="shell" id="workspace-main">
+    <aside class="workspace-rail">
+    <nav class="workspace-nav" id="workspace-nav" aria-label="工作台导航">
+        <a href="/workspace/assets" data-section="assets">数据资产</a>
+        <a href="/workspace/quality" data-section="quality">数据质量</a>
+        <a href="/workspace/scheduler" data-section="scheduler">任务调度</a>
+        <a href="/workspace/agent" data-section="agent">Agent 助手</a>
+      </nav>
+        <button type="button" id="show-inspector" hidden>展开详情</button>
+    </aside>
+    <div id="workspace-agent">
+      <header class="chat-heading"><h1 id="agent-title">和小犀对话</h1></header>
+      <div class="chat-thread" role="region" aria-label="对话" tabindex="0">
+        <p id="chat-empty" class="chat-empty muted">试试「查询 2026-07-03 各商品分类的成交额」，或问「商品分类成交额的来源是什么？」</p>
+        <section id="conversation-history" aria-label="之前的消息" hidden>
+          <ol id="conversation-turns" class="chat-history"></ol>
+        </section>
+        <section class="result-panel chat-turn" aria-label="当前对话" hidden>
+          <div id="run-request" class="chat-user" hidden>
+            <strong>你</strong>
+            <p id="recorded-question"></p>
+          </div>
+          <div class="chat-assistant">
+            <strong>小犀</strong>
+            <details id="run-execution" class="chat-trace">
+              <summary><span id="trace-summary">执行过程</span><span id="query-status" class="status" hidden></span></summary>
+              <div class="chat-trace-content">
+                <div id="run-progress" class="run-progress" hidden>
+                  <span id="progress-stage" class="muted" role="status"></span>
+                  <span id="stream-notice" class="stream-notice" role="status" hidden></span>
+                </div>
+                <a id="run-link" class="run-code" aria-label="当前运行记录"></a>
+                <div id="linked-preview" hidden></div>
+                <div id="step-cards" class="step-cards" aria-label="已到达的工具执行步骤" hidden></div>
+                  <details id="evaluation-trace" class="lineage-detail" hidden>
+                    <summary>开发者评测轨迹</summary>
+                    <p id="eval-summary" class="muted"></p>
+                    <ol id="eval-rounds" class="record-list"></ol>
+                    <p id="eval-answer" class="evaluation-answer" hidden></p>
+                  </details>
+              </div>
+            </details>
+            <section id="query-review" class="query-review" aria-label="待确认查询计划" hidden></section>
+            <div id="result-message" class="result-message" role="status" hidden></div>
+            <div id="agent-answer" class="agent-answer" aria-label="小犀的回答" aria-live="polite" hidden></div>
+          </div>
+        </section>
+      </div>
+      <section class="panel agent-composer chat-composer" aria-labelledby="agent-title">
+        <div id="asset-context" class="context-banner" hidden></div>
+        <section id="query-parameters" class="query-parameters" aria-label="查询参数" hidden></section>
+        <form id="question-form">
+          <textarea id="question" aria-label="输入数仓问题" placeholder="问数、查血缘，或继续刚才的问题" maxlength="500" required></textarea>
+          <p id="hint" class="hint" hidden></p>
+          <div class="actions">
+            <button id="submit" type="submit">发送</button>
+            <button id="preview-query" type="submit">先看查询计划</button>
+            <button id="example" type="button">填入示例</button>
+            <button id="new-question" type="button" hidden>另起查询</button>
+            <button id="resume-context" type="button" hidden>从这轮追问</button>
+          </div>
+        </form>
+        <p id="alert" class="error" role="alert" hidden></p>
+      </section>
+    </div>
+    <aside id="workspace-inspector" class="workspace-inspector" aria-labelledby="inspector-title" tabindex="-1">
+      <div id="inspector-resize" role="separator" tabindex="0" aria-label="调整详情栏宽度"
+           aria-orientation="vertical" aria-controls="inspector-scroll"></div>
+      <header class="inspector-header">
+        <h2 id="inspector-title">详情工作区</h2>
+        <div class="actions">
+          <button type="button" id="inspector-back" disabled>返回</button>
+          <button type="button" id="inspector-expand" aria-pressed="false">全屏</button>
+          <button type="button" id="inspector-hide">收起</button>
+        </div>
+      </header>
+      <nav id="inspector-tabs" class="ws-tabs inspector-tabs" aria-label="详情标签" hidden></nav>
+      <div id="inspector-loading" class="inspector-loading" role="status" hidden>正在读取详情…</div>
+      <div id="inspector-scroll" class="inspector-scroll" role="region" aria-label="详情内容" tabindex="0">
+        <div id="workspace-page" class="inspector-content"></div>
+        <template id="logical-plan-detail"><div class="query-plan-card"></div></template>
+        <div id="inspector-overview" class="inspector-content">
+          <details class="overview agent-overview">
+            <summary class="overview-heading">
+              <span>数仓概览</span>
+              <span id="range" class="muted" hidden></span>
+            </summary>
+            <p id="catalog-notice" class="muted" role="status">正在读取 Catalog…</p>
+            <div id="overview-data" class="overview-data" hidden>
+              <dl id="counts" class="counts" aria-label="已登记的资产"></dl>
+              <div class="layer-section">
+                <h2>数仓分层</h2>
+                <ul id="layers" class="layers"></ul>
+              </div>
+            </div>
+          </details>
+          <section class="panel">
+            <div class="section-heading">
+              <h2>可查指标</h2>
+              <button id="asset-toggle" type="button" aria-controls="assets-more" aria-expanded="false" hidden>展示全部</button>
+            </div>
+            <div id="assets" class="assets"></div>
+            <div id="assets-more" class="assets" hidden></div>
+          </section>
+          <details id="spark-workflows" class="panel" hidden>
+            <summary>Spark 加工记录</summary>
+            <div id="spark-workflow-details"></div>
+          </details>
+        </div>
+      </div>
+    </aside>
+  </main>
+</body>
+</html>

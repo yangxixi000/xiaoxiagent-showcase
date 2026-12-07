@@ -1,0 +1,8 @@
+order_id,category_id,order_price,order_status,dt
+DEMO-001,11,19.50,completed,2026-07-03
+DEMO-002,11,30.25,completed,2026-07-03
+DEMO-003,22,12.75,completed,2026-07-03
+DEMO-004,22,99.00,cancelled,2026-07-03
+DEMO-005,22,40.00,completed,2026-07-04
+DEMO-006,11,18.00,completed,2026-07-04
+DEMO-007,33,6.10,completed,2026-07-04

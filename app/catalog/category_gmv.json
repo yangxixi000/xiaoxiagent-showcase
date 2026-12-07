@@ -1,0 +1,290 @@
+{
+  "captured_at": "2026-07-05T00:00:00Z",
+  "data_source_id": "xiaoxi-demo-sqlite",
+  "metadata_commands": [],
+  "tables": [
+    {
+      "name": "ods.order_info",
+      "layer": "ODS",
+      "grain": "order_id",
+      "grain_status": "verified",
+      "columns": [
+        {
+          "name": "order_id",
+          "hive_type": "string",
+          "partition_key": false
+        },
+        {
+          "name": "category_id",
+          "hive_type": "int",
+          "partition_key": false
+        },
+        {
+          "name": "order_price",
+          "hive_type": "double",
+          "partition_key": false
+        },
+        {
+          "name": "order_status",
+          "hive_type": "string",
+          "partition_key": false
+        },
+        {
+          "name": "dt",
+          "hive_type": "string",
+          "partition_key": true
+        }
+      ],
+      "observed_partitions": [
+        "dt=2026-07-03",
+        "dt=2026-07-04"
+      ],
+      "grain_keys": [
+        "order_id"
+      ]
+    },
+    {
+      "name": "dwd.order_detail",
+      "layer": "DWD",
+      "grain": "order_id",
+      "grain_status": "verified",
+      "columns": [
+        {
+          "name": "order_id",
+          "hive_type": "string",
+          "partition_key": false
+        },
+        {
+          "name": "category_id",
+          "hive_type": "int",
+          "partition_key": false
+        },
+        {
+          "name": "order_price",
+          "hive_type": "double",
+          "partition_key": false
+        },
+        {
+          "name": "order_status",
+          "hive_type": "string",
+          "partition_key": false
+        },
+        {
+          "name": "dt",
+          "hive_type": "string",
+          "partition_key": true
+        }
+      ],
+      "observed_partitions": [
+        "dt=2026-07-03",
+        "dt=2026-07-04"
+      ],
+      "grain_keys": [
+        "order_id"
+      ]
+    },
+    {
+      "name": "ads.category_gmv",
+      "layer": "ADS",
+      "grain": "dt × category_id",
+      "grain_status": "verified",
+      "columns": [
+        {
+          "name": "category_id",
+          "hive_type": "int",
+          "partition_key": false
+        },
+        {
+          "name": "gmv",
+          "hive_type": "double",
+          "partition_key": false
+        },
+        {
+          "name": "order_cnt",
+          "hive_type": "int",
+          "partition_key": false
+        },
+        {
+          "name": "gmv_rank",
+          "hive_type": "int",
+          "partition_key": false
+        },
+        {
+          "name": "dt",
+          "hive_type": "string",
+          "partition_key": true
+        }
+      ],
+      "observed_partitions": [
+        "dt=2026-07-03",
+        "dt=2026-07-04"
+      ],
+      "grain_keys": [
+        "dt",
+        "category_id"
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "metric_id": "category_gmv",
+      "name": "商品分类成交额",
+      "aliases": [
+        "分类成交额",
+        "分类GMV",
+        "商品分类GMV",
+        "GMV"
+      ],
+      "version": "v1",
+      "status": "candidate",
+      "output": {
+        "table": "ads.category_gmv",
+        "name": "gmv"
+      },
+      "dimensions": [
+        {
+          "table": "ads.category_gmv",
+          "name": "dt"
+        },
+        {
+          "table": "ads.category_gmv",
+          "name": "category_id"
+        }
+      ],
+      "grain": "dt × category_id",
+      "definition": "按业务日期和商品分类，汇总已完成订单明细的金额。",
+      "expression": "ROUND(SUM(order_price), 2)",
+      "filters": [
+        "order_status = 'completed'"
+      ],
+      "limitations": [
+        "仅使用公开演示的合成订单。",
+        "候选口径尚未审批。"
+      ],
+      "evidence_ids": [
+        "demo_aggregation"
+      ],
+      "filter_fields": [
+        {
+          "table": "ads.category_gmv",
+          "name": "category_id"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "demo_category_sql",
+      "kind": "demo_sql",
+      "path": "demo/fixtures/category_gmv.sql",
+      "sha256": "cbeafacdf7eee96719850cb35a9c6a1460d07348d74d2b23b48b1e7c5360c61b",
+      "note": "离线展示版实际运行的合成数据加工 SQL。"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "demo_detail",
+      "source_id": "demo_category_sql",
+      "start_line": 2,
+      "end_line": 4,
+      "note": "合成订单明细。"
+    },
+    {
+      "evidence_id": "demo_aggregation",
+      "source_id": "demo_category_sql",
+      "start_line": 6,
+      "end_line": 16,
+      "note": "已完成订单明细聚合与分类排名。"
+    }
+  ],
+  "table_lineage": [
+    {
+      "relation_id": "demo_detail_edge",
+      "source": "ods.order_info",
+      "target": "dwd.order_detail",
+      "status": "verified",
+      "evidence_ids": [
+        "demo_detail"
+      ],
+      "note": "仅适用于此合成数据源。"
+    },
+    {
+      "relation_id": "demo_ads_edge",
+      "source": "dwd.order_detail",
+      "target": "ads.category_gmv",
+      "status": "verified",
+      "evidence_ids": [
+        "demo_aggregation"
+      ],
+      "note": "仅适用于此合成数据源。"
+    }
+  ],
+  "field_lineage": [
+    {
+      "relation_id": "demo_detail_price",
+      "target": {
+        "table": "dwd.order_detail",
+        "name": "order_price"
+      },
+      "inputs": [
+        {
+          "column": {
+            "table": "ods.order_info",
+            "name": "order_price"
+          },
+          "role": "value"
+        }
+      ],
+      "expression": "order_price",
+      "status": "verified",
+      "evidence_ids": [
+        "demo_detail"
+      ],
+      "note": "明细金额直传。"
+    },
+    {
+      "relation_id": "demo_gmv_value",
+      "metric_id": "category_gmv",
+      "target": {
+        "table": "ads.category_gmv",
+        "name": "gmv"
+      },
+      "inputs": [
+        {
+          "column": {
+            "table": "dwd.order_detail",
+            "name": "order_price"
+          },
+          "role": "value"
+        },
+        {
+          "column": {
+            "table": "dwd.order_detail",
+            "name": "order_status"
+          },
+          "role": "row_filter"
+        },
+        {
+          "column": {
+            "table": "dwd.order_detail",
+            "name": "dt"
+          },
+          "role": "group_by"
+        },
+        {
+          "column": {
+            "table": "dwd.order_detail",
+            "name": "category_id"
+          },
+          "role": "group_by"
+        }
+      ],
+      "expression": "ROUND(SUM(order_price), 2)",
+      "status": "verified",
+      "evidence_ids": [
+        "demo_aggregation"
+      ],
+      "note": "排除非已完成明细。"
+    }
+  ]
+}

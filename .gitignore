@@ -1,0 +1,34 @@
+# Local configuration and keys
+.env
+.env.*
+!.env.example
+.secrets/
+secrets/
+*.key
+*.pem
+*.pass
+*.jks
+*.p12
+*.pfx
+*.kdbx
+
+# Local state and run artifacts
+.runtime/
+data/
+*.db
+*.sqlite*
+*.log
+*.log.*
+coverage.xml
+.coverage*
+
+# Python and editor artifacts
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+.idea/
+.vscode/
